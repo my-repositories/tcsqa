@@ -5,7 +5,7 @@ namespace Sobesiq.Practice;
 public class RequestProcessor : IRequestProcessor
 {
     private readonly INetworkAdapter _network;
-    private ConcurrentDictionary<Guid, Request> _requests = new();
+    private ConcurrentDictionary<Guid, TaskCompletionSource<Response>> _requests = new();
     private ConcurrentDictionary<Guid, Response> _responses = new();
 
     public RequestProcessor(INetworkAdapter network)
@@ -28,27 +28,28 @@ public class RequestProcessor : IRequestProcessor
             var response = await _network.ReadAsync(cancellationToken);
             _responses[response.Id] = response;
 
-            var request = _requests.First(kv => kv.Value.Id == response.Id);
-            _requests.TryRemove(request);
+            if (_requests.TryRemove(response.Id, out var tcs))
+            {
+                tcs.TrySetResult(response);
+            }
         }
     }
 
     public async Task<Response> SendAsync(Request request, CancellationToken cancellationToken)
     {
-        _requests[request.Id] = request;
-        await _network.WriteAsync(request, cancellationToken);
+        var tcs = new TaskCompletionSource<Response>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        _requests[request.Id] = tcs;
 
-        // TODO: FIXME: use while + await Task.Delay instead
-        for (Response? response = null; response == null; Thread.Sleep(100))
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (_responses.TryRemove(request.Id, out response))
-            {
-                return response;
-            }
+            await _network.WriteAsync(request, cancellationToken);
+            return await tcs.Task.WaitAsync(cancellationToken);
         }
-
-        throw new InvalidDataException();
+        finally
+        {
+            _requests.TryRemove(request.Id, out _);
+        }
     }
 }
