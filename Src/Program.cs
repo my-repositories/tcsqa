@@ -1,9 +1,9 @@
 using Sobesiq.Practice;
 
+using var cts = new CancellationTokenSource();
 var adapter = new NetworkAdapterSimple();
 var processor = new RequestProcessor(adapter);
-
-await processor.RunAsync(CancellationToken.None);
+var runTask = Task.Run(() => processor.RunAsync(cts.Token));
 
 var ids = new[]
 {
@@ -12,9 +12,12 @@ var ids = new[]
     Guid.Parse("33333333-3333-3333-3333-333333333333"),
 };
 
+Random.Shared.Shuffle(ids);
+
 var tasks = ids
-    .Select(id => processor.SendAsync(new Request(id, "getProfileById"), CancellationToken.None))
+    .Select(id => processor.SendAsync(new Request(id, "getProfileById"), cts.Token))
     .ToArray();
+
 var responses = await Task.WhenAll(tasks);
 
 bool ok = true;
@@ -26,3 +29,10 @@ for (int i = 0; i < ids.Length; i++)
 }
 
 Console.WriteLine(ok ? "All passed." : "Some failed.");
+
+cts.Cancel();
+try
+{
+    await runTask;
+}
+catch (OperationCanceledException) { }
