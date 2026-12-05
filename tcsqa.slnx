@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Src/Src.csproj" />
+  <Project Path="Tests/Tests.csproj" />
+</Solution>

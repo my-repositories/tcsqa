@@ -60,8 +60,9 @@ public class RequestProcessorTests
         };
 
         // Act
-        var tasks = ids
-            .Select(id => processor.SendAsync(new Request(id, "getProfileById"), CancellationToken.None))
+        var tasks = ids.Select(id =>
+                processor.SendAsync(new Request(id, "getProfileById"), CancellationToken.None)
+            )
             .ToArray();
         var responses = await Task.WhenAll(tasks);
 
