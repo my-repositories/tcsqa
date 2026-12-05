@@ -25,6 +25,6 @@ public sealed class NetworkAdapterSimple : INetworkAdapter
 
         _pending.TryRemove(pair.Key, out _);
         Console.WriteLine($"[simple] read: {pair.Value.Id} (delayed {delay}ms)");
-        return Task.FromResult(pair.Value);
+        return pair.Value;
     }
 }

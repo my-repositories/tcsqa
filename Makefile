@@ -1,10 +1,10 @@
 .PHONY: run test clean format install
 
 run:
-	dotnet run --project tcsqa.sln
+	dotnet run --project Src/Src.csproj
 
 test:
-	dotnet test tcsqa.sln
+	dotnet test Tests/Tests.csproj
 
 format:
 	csharpier format .
