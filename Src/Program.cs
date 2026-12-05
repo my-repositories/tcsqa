@@ -14,8 +14,7 @@ var ids = new[]
 
 Random.Shared.Shuffle(ids);
 
-var tasks = ids
-    .Select(id => processor.SendAsync(new Request(id, "getProfileById"), cts.Token))
+var tasks = ids.Select(id => processor.SendAsync(new Request(id, "getProfileById"), cts.Token))
     .ToArray();
 
 var responses = await Task.WhenAll(tasks);
@@ -24,8 +23,11 @@ bool ok = true;
 for (int i = 0; i < ids.Length; i++)
 {
     var match = responses[i].Id == ids[i];
-    Console.WriteLine($"[{i}] expected={ids[i]:N}  got={responses[i].Id:N}  {(match ? "OK" : "FAIL")}");
-    if (!match) ok = false;
+    Console.WriteLine(
+        $"[{i}] expected={ids[i]:N}  got={responses[i].Id:N}  {(match ? "OK" : "FAIL")}"
+    );
+    if (!match)
+        ok = false;
 }
 
 Console.WriteLine(ok ? "All passed." : "Some failed.");
